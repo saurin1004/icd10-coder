@@ -128,3 +128,10 @@ def test_committed_splits_match_generator(splits):
         committed = synth.read_split(path)
         assert [n.text for n in committed] == [n.text for n in notes], name
         assert [n.codes for n in committed] == [n.codes for n in notes], name
+
+
+def test_patient_sex_matches_sex_specific_codes(lex, splits):
+    for n in all_notes(splits):
+        for c in n.codes:
+            if lex[c].sex:
+                assert f"-year-old {lex[c].sex} " in n.text, (n.id, c)

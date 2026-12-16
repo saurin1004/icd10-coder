@@ -37,9 +37,9 @@ set can be read and checked by hand.
 
 | split | notes | gold codes |
 |-------|------:|-----------:|
-| train | 1500 | 3587 |
-| val | 250 | 623 |
-| test | 400 | 959 |
+| train | 1500 | 3613 |
+| val | 250 | 631 |
+| test | 400 | 953 |
 
 Each note has 1 to 5 gold codes and 0 to 3 distractors that must not be coded:
 negated findings ("Denies chest pain."), family history ("Mother with

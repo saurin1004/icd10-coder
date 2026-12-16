@@ -4,6 +4,7 @@
 #           is mentioned in a note and which distractor forms make sense.
 # group:    at most one code per group in a note (mutually exclusive codes, or
 #           symptoms that would be integral to a diagnosis in the same group).
+# sex:      set for sex-specific codes; the note's patient will have that sex.
 # requires: if this code is in a note, one of these codes must be too.
 # distract: bare noun used for negated, family-history and rule-out mentions.
 #           Omitted for codes that are never used as distractors.
@@ -240,6 +241,7 @@ N18.30:
 N40.0:
   kind: chronic
   group: bph
+  sex: male
   distract: BPH
   phrases: [BPH, benign prostatic hyperplasia, enlarged prostate without urinary symptoms]
   holdout: ["prostatic enlargement, asymptomatic"]

@@ -81,6 +81,7 @@ class LexEntry:
     holdout: tuple[str, ...]
     distract: str | None = None
     requires: tuple[str, ...] = ()
+    sex: str | None = None
 
 
 @dataclass
@@ -108,6 +109,7 @@ def load_lexicon(path: Path) -> dict[str, LexEntry]:
             holdout=tuple(v["holdout"]),
             distract=v.get("distract"),
             requires=tuple(v.get("requires", [])),
+            sex=v.get("sex"),
         )
     return lex
 
@@ -218,7 +220,10 @@ def render_note(
     rng.shuffle(ap)
 
     age = rng.randint(19, 89)
-    sex = rng.choice(["male", "female"])
+    sexes = {lex[c].sex for c in gold} - {None}
+    if len(sexes) > 1:
+        raise ValueError(f"gold codes need different sexes: {gold}")
+    sex = sexes.pop() if sexes else rng.choice(["male", "female"])
     lines = [
         f"{age}-year-old {sex} seen for {rng.choice(VISIT)}.",
         "HPI: " + " ".join(hpi),
