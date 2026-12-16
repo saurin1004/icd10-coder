@@ -9,6 +9,7 @@ RAW_DIR = Path("data/raw")
 SUBSET_PATH = Path("configs/code_subset.txt")
 LEXICON_PATH = Path("configs/lexicon.yaml")
 SYNTH_DIR = Path("data/synthetic")
+RESULTS_DIR = Path("results")
 
 
 def cmd_download_codes(args: argparse.Namespace) -> None:
@@ -35,6 +36,34 @@ def cmd_generate(args: argparse.Namespace) -> None:
         print(f"{name}: {len(notes)} notes, {n_codes} gold codes")
 
 
+def cmd_retrieval(args: argparse.Namespace) -> None:
+    from icd10_coder import evaluate, retrieval
+
+    table = codes.parse_order_file(codes.order_file_path(RAW_DIR))
+    subset = codes.load_subset(SUBSET_PATH, table)
+    allowed = [c.code for c in subset]
+    if args.scorer == "tfidf":
+        scorer = retrieval.TfidfScorer()
+        config = {"scorer": "tfidf word 1-2gram + char_wb 3-5gram"}
+    else:
+        scorer = retrieval.EmbeddingScorer(args.model)
+        config = {"scorer": "embedding", "model": args.model}
+    config["rules"] = not args.no_rules
+    coder = retrieval.RetrievalCoder(scorer, subset, use_rules=not args.no_rules)
+    val = synth.read_split(SYNTH_DIR / "val.jsonl")
+    test = synth.read_split(SYNTH_DIR / "test.jsonl")
+    result = evaluate.run_retrieval(coder, val, test, allowed)
+    name = f"retrieval-{args.scorer}" + ("-norules" if args.no_rules else "")
+    evaluate.save(RESULTS_DIR, name, config, result)
+    o = result["overall"]
+    print(
+        f"{name}: threshold {result['val_threshold']}  micro F1 {o['micro_f1']:.3f}  "
+        f"macro F1 {o['macro_f1']:.3f}  exact {o['exact_match']:.3f}  "
+        f"unseen micro F1 {result['unseen_phrasing']['micro_f1']:.3f}  "
+        f"median {result['latency']['median_s'] * 1000:.1f} ms"
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="icd10-coder")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -50,6 +79,12 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("generate", help="generate the synthetic train/val/test notes")
     p.add_argument("--seed", type=int, default=13)
     p.set_defaults(func=cmd_generate)
+
+    p = sub.add_parser("retrieval", help="run the retrieval baseline on val (tune) and test")
+    p.add_argument("--scorer", choices=["tfidf", "embed"], default="tfidf")
+    p.add_argument("--model", default="BAAI/bge-small-en-v1.5")
+    p.add_argument("--no-rules", action="store_true", help="skip negation/family/uncertain rules")
+    p.set_defaults(func=cmd_retrieval)
 
     args = parser.parse_args(argv)
     args.func(args)
