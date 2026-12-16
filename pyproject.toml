@@ -18,6 +18,9 @@ icd10-coder = "icd10_coder.cli:main"
 embed = [
     "sentence-transformers>=3.0",
 ]
+mlx = [
+    "mlx-lm>=0.28",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",

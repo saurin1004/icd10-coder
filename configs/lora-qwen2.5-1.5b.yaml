@@ -1,0 +1,28 @@
+# LoRA fine-tune of Qwen2.5-1.5B-Instruct (4-bit, so QLoRA) with mlx-lm.
+# Run with: icd10-coder train configs/lora-qwen2.5-1.5b.yaml
+model: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+train: true
+data: data/sft
+adapter_path: adapters/qwen2.5-1.5b
+fine_tune_type: lora
+seed: 13
+
+# 1500 train notes / batch 4 = 375 steps per epoch; 2 epochs.
+iters: 750
+batch_size: 4
+learning_rate: 1.0e-4
+optimizer: adamw
+mask_prompt: true      # loss only on the answer tokens
+max_seq_length: 512    # notes are ~150-250 tokens with the system prompt
+grad_checkpoint: true  # trades speed for memory on an 8 GB machine
+
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 20.0
+  dropout: 0.0
+
+steps_per_report: 10
+steps_per_eval: 75
+val_batches: 25
+save_every: 75

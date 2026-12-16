@@ -10,6 +10,7 @@ SUBSET_PATH = Path("configs/code_subset.txt")
 LEXICON_PATH = Path("configs/lexicon.yaml")
 SYNTH_DIR = Path("data/synthetic")
 RESULTS_DIR = Path("results")
+SFT_DIR = Path("data/sft")
 
 
 def cmd_download_codes(args: argparse.Namespace) -> None:
@@ -64,6 +65,25 @@ def cmd_retrieval(args: argparse.Namespace) -> None:
     )
 
 
+def cmd_sft_data(args: argparse.Namespace) -> None:
+    from icd10_coder import sft
+
+    names = ("train", "val", "test")
+    splits = {name: synth.read_split(SYNTH_DIR / f"{name}.jsonl") for name in names}
+    counts = sft.write_sft(splits, SFT_DIR)
+    print(f"{SFT_DIR}: {counts}")
+
+
+def cmd_train(args: argparse.Namespace) -> None:
+    from icd10_coder import train
+
+    summary = train.run(Path(args.config), RESULTS_DIR, iters=args.iters, tag=args.tag)
+    print(
+        f"{summary['run']}: exit {summary['exit_code']}, {summary['wall_clock_s']} s, "
+        f"peak mem {summary['peak_mem_gb']} GB, val loss {summary['final_val_loss']}"
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="icd10-coder")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -85,6 +105,15 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--model", default="BAAI/bge-small-en-v1.5")
     p.add_argument("--no-rules", action="store_true", help="skip negation/family/uncertain rules")
     p.set_defaults(func=cmd_retrieval)
+
+    p = sub.add_parser("sft-data", help="write chat-format fine-tuning data to data/sft")
+    p.set_defaults(func=cmd_sft_data)
+
+    p = sub.add_parser("train", help="run mlx-lm LoRA training from a YAML config")
+    p.add_argument("config")
+    p.add_argument("--iters", type=int, help="override iters (for a short check run)")
+    p.add_argument("--tag", default="", help="suffix for the run name and adapter folder")
+    p.set_defaults(func=cmd_train)
 
     args = parser.parse_args(argv)
     args.func(args)
