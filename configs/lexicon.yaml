@@ -1,0 +1,458 @@
+# How each subset code is written in synthetic notes.
+#
+# kind:     chronic | acute | symptom | social | status. Decides where the code
+#           is mentioned in a note and which distractor forms make sense.
+# group:    at most one code per group in a note (mutually exclusive codes, or
+#           symptoms that would be integral to a diagnosis in the same group).
+# requires: if this code is in a note, one of these codes must be too.
+# distract: bare noun used for negated, family-history and rule-out mentions.
+#           Omitted for codes that are never used as distractors.
+# phrases:  affirmed mentions used in train, val and the seen-phrasing test slice.
+# holdout:  affirmed mentions used only in the unseen-phrasing test slice.
+
+I10:
+  kind: chronic
+  group: htn
+  distract: hypertension
+  phrases: [hypertension, HTN, essential hypertension, high blood pressure, on lisinopril for hypertension]
+  holdout: ["elevated blood pressure on two prior visits, now on amlodipine"]
+I25.10:
+  kind: chronic
+  group: cad
+  distract: coronary artery disease
+  phrases: [coronary artery disease, CAD, CAD without angina, ASCVD of native coronaries]
+  holdout: [stable coronary disease with no anginal symptoms]
+I48.91:
+  kind: chronic
+  group: afib
+  distract: atrial fibrillation
+  phrases: [atrial fibrillation, AFib, a-fib, paroxysmal palpitations confirmed as atrial fibrillation on ECG]
+  holdout: [irregularly irregular rhythm consistent with AF]
+I50.9:
+  kind: chronic
+  group: hf
+  distract: heart failure
+  phrases: [heart failure, CHF, congestive heart failure]
+  holdout: ["cardiac failure with fluid overload, type not specified"]
+I21.4:
+  kind: acute
+  group: acs
+  distract: myocardial infarction
+  phrases: [NSTEMI, non-ST elevation myocardial infarction, troponin elevation consistent with NSTEMI]
+  holdout: [non-ST-elevation MI]
+I63.9:
+  kind: acute
+  group: stroke
+  distract: stroke
+  phrases: [acute ischemic stroke, CVA, cerebral infarction]
+  holdout: ["new infarct on MRI brain, left-sided weakness"]
+I95.9:
+  kind: acute
+  group: bp_low
+  distract: hypotension
+  phrases: [hypotension, low blood pressure, hypotensive on arrival]
+  holdout: ["BP 84/50, symptomatic low pressures"]
+I73.9:
+  kind: chronic
+  group: pvd
+  distract: peripheral vascular disease
+  phrases: [peripheral vascular disease, PVD, peripheral arterial disease with claudication]
+  holdout: [diminished pedal pulses from peripheral vascular disease]
+I26.99:
+  kind: acute
+  group: pe
+  distract: pulmonary embolism
+  phrases: [pulmonary embolism, PE, segmental PE on CT angiogram]
+  holdout: ["clot in the right lower lobe pulmonary artery, no right heart strain"]
+I82.401:
+  kind: acute
+  group: dvt
+  distract: DVT
+  phrases: [acute DVT right leg, right lower extremity deep vein thrombosis, acute right leg DVT on duplex]
+  holdout: [new thrombus in the deep veins of the right calf]
+
+E11.9:
+  kind: chronic
+  group: diabetes
+  distract: diabetes
+  phrases: [type 2 diabetes, T2DM, diabetes mellitus type 2 without complications, "type 2 diabetes, well controlled"]
+  holdout: ["non-insulin-dependent diabetes, A1c 6.8"]
+E11.65:
+  kind: chronic
+  group: diabetes
+  distract: diabetes
+  phrases: [type 2 diabetes with hyperglycemia, uncontrolled T2DM with hyperglycemia, "type 2 diabetes, poorly controlled with hyperglycemia"]
+  holdout: [T2DM with blood sugars in the 300s]
+E11.22:
+  kind: chronic
+  group: diabetes
+  requires: [N18.30, N18.9]
+  distract: diabetic kidney disease
+  phrases: [type 2 diabetes with diabetic CKD, T2DM with diabetic nephropathy and CKD, diabetic kidney disease due to type 2 diabetes]
+  holdout: [type 2 diabetic with renal involvement]
+E11.40:
+  kind: chronic
+  group: diabetes
+  distract: diabetic neuropathy
+  phrases: [type 2 diabetes with diabetic neuropathy, T2DM with peripheral neuropathy, diabetic polyneuropathy from type 2 diabetes]
+  holdout: [type 2 diabetic with numbness and tingling in both feet from neuropathy]
+R73.03:
+  kind: chronic
+  group: diabetes
+  distract: prediabetes
+  phrases: [prediabetes, pre-diabetes, A1c 6.1 consistent with prediabetes]
+  holdout: [borderline diabetic range A1c]
+E78.5:
+  kind: chronic
+  group: lipids
+  distract: hyperlipidemia
+  phrases: [hyperlipidemia, HLD, dyslipidemia, hyperlipidemia on atorvastatin]
+  holdout: [elevated lipids on statin]
+E78.00:
+  kind: chronic
+  group: lipids
+  distract: high cholesterol
+  phrases: [pure hypercholesterolemia, hypercholesterolemia, high cholesterol]
+  holdout: ["LDL 190, isolated cholesterol elevation"]
+E03.9:
+  kind: chronic
+  group: thyroid
+  distract: hypothyroidism
+  phrases: [hypothyroidism, hypothyroid on levothyroxine, underactive thyroid]
+  holdout: ["low thyroid function, TSH elevated"]
+E66.9:
+  kind: chronic
+  group: obesity
+  distract: obesity
+  phrases: [obesity, obese, "obesity, BMI 33"]
+  holdout: [excess body weight meeting criteria for obesity]
+E55.9:
+  kind: chronic
+  group: vitd
+  distract: vitamin D deficiency
+  phrases: [vitamin D deficiency, low vitamin D, vit D deficiency on supplementation]
+  holdout: [25-OH vitamin D of 14]
+E87.1:
+  kind: acute
+  group: sodium
+  distract: hyponatremia
+  phrases: [hyponatremia, low sodium, sodium 128]
+  holdout: [hypo-osmolar state with serum Na of 126]
+E86.0:
+  kind: acute
+  group: volume
+  distract: dehydration
+  phrases: [dehydration, volume depletion from poor oral intake, dehydrated]
+  holdout: ["dry mucous membranes and poor intake, needs fluids"]
+
+D64.9:
+  kind: chronic
+  group: anemia
+  distract: anemia
+  phrases: [anemia, anemic, hemoglobin 9.8, anemia]
+  holdout: [low hemoglobin of unclear cause]
+D50.9:
+  kind: chronic
+  group: anemia
+  distract: iron deficiency
+  phrases: [iron deficiency anemia, IDA, microcytic anemia from iron deficiency]
+  holdout: ["low ferritin with anemia, start ferrous sulfate"]
+
+J44.9:
+  kind: chronic
+  group: copd
+  distract: COPD
+  phrases: [COPD, chronic obstructive pulmonary disease, "COPD, stable on tiotropium"]
+  holdout: [chronic obstructive lung disease]
+J44.1:
+  kind: acute
+  group: copd
+  distract: COPD exacerbation
+  phrases: [COPD exacerbation, acute exacerbation of COPD, AECOPD]
+  holdout: [COPD flare with increased sputum and wheeze]
+J45.909:
+  kind: chronic
+  group: asthma
+  distract: asthma
+  phrases: [asthma, "asthma, uncomplicated", reactive airway disease]
+  holdout: [asthma controlled with albuterol as needed]
+J18.9:
+  kind: acute
+  group: resp_acute
+  distract: pneumonia
+  phrases: [pneumonia, community-acquired pneumonia, right lower lobe pneumonia]
+  holdout: [lobar infiltrate on chest x-ray consistent with CAP]
+J06.9:
+  kind: acute
+  group: resp_acute
+  distract: upper respiratory infection
+  phrases: [upper respiratory infection, URI, viral URI]
+  holdout: ["common cold symptoms, likely viral"]
+J02.9:
+  kind: acute
+  group: resp_acute
+  distract: pharyngitis
+  phrases: [pharyngitis, sore throat with pharyngeal erythema, acute pharyngitis]
+  holdout: ["inflamed throat, rapid strep negative"]
+J01.90:
+  kind: acute
+  group: resp_acute
+  distract: sinusitis
+  phrases: [acute sinusitis, sinusitis, acute rhinosinusitis]
+  holdout: [facial pressure and purulent nasal drainage for 10 days]
+J20.9:
+  kind: acute
+  group: resp_acute
+  distract: bronchitis
+  phrases: [acute bronchitis, bronchitis, chest cold with productive cough consistent with bronchitis]
+  holdout: [acute inflammation of the bronchi]
+U07.1:
+  kind: acute
+  group: resp_acute
+  distract: COVID-19
+  phrases: [COVID-19, COVID-19 infection, SARS-CoV-2 positive with symptoms]
+  holdout: [positive home antigen test for coronavirus disease 2019]
+G47.33:
+  kind: chronic
+  group: osa
+  distract: sleep apnea
+  phrases: [obstructive sleep apnea, OSA on CPAP, OSA]
+  holdout: ["witnessed apneas, sleep study confirmed obstructive apnea"]
+
+N39.0:
+  kind: acute
+  group: uti
+  distract: urinary tract infection
+  phrases: [urinary tract infection, UTI, cystitis symptoms with positive urinalysis, UTI]
+  holdout: [dysuria with nitrite-positive urine]
+N18.9:
+  kind: chronic
+  group: ckd
+  distract: chronic kidney disease
+  phrases: [chronic kidney disease, CKD, CKD stage not documented]
+  holdout: [long-standing reduced kidney function]
+N18.30:
+  kind: chronic
+  group: ckd
+  distract: CKD stage 3
+  phrases: [CKD stage 3, chronic kidney disease stage 3, stage 3 CKD]
+  holdout: ["eGFR 45, stage III chronic kidney disease"]
+N40.0:
+  kind: chronic
+  group: bph
+  distract: BPH
+  phrases: [BPH, benign prostatic hyperplasia, enlarged prostate without urinary symptoms]
+  holdout: ["prostatic enlargement, asymptomatic"]
+N17.9:
+  kind: acute
+  group: aki
+  distract: acute kidney injury
+  phrases: [acute kidney injury, AKI, creatinine up from baseline consistent with AKI]
+  holdout: ["acute renal failure, creatinine 2.4 from 1.1"]
+
+K21.9:
+  kind: chronic
+  group: gerd
+  distract: reflux
+  phrases: [GERD, gastroesophageal reflux disease, acid reflux on omeprazole]
+  holdout: ["heartburn from reflux, no esophagitis on EGD"]
+K59.00:
+  kind: symptom
+  group: gi
+  distract: constipation
+  phrases: [constipation, constipated, infrequent hard stools]
+  holdout: [no bowel movement for five days]
+K57.30:
+  kind: chronic
+  group: diverticula
+  distract: diverticulosis
+  phrases: [diverticulosis, sigmoid diverticulosis, diverticulosis on colonoscopy]
+  holdout: [colonic diverticula without diverticulitis or bleeding]
+K80.20:
+  kind: acute
+  group: gi
+  distract: gallstones
+  phrases: [cholelithiasis, gallstones, gallstones on ultrasound without cholecystitis]
+  holdout: ["stones in the gallbladder, no wall thickening"]
+K35.80:
+  kind: acute
+  group: gi
+  distract: appendicitis
+  phrases: [acute appendicitis, appendicitis, appendicitis on CT]
+  holdout: ["inflamed appendix, surgery consulted"]
+A09:
+  kind: acute
+  group: gi
+  distract: gastroenteritis
+  phrases: [infectious gastroenteritis, gastroenteritis, viral gastroenteritis]
+  holdout: ["stomach bug with diarrhea, presumed infectious"]
+
+R10.9:
+  kind: symptom
+  group: gi
+  distract: abdominal pain
+  phrases: [abdominal pain, abd pain, "abdominal pain, unclear source"]
+  holdout: [belly pain]
+R07.9:
+  kind: symptom
+  group: acs
+  distract: chest pain
+  phrases: [chest pain, "chest pain, unspecified", atypical chest pain]
+  holdout: [chest discomfort]
+R51.9:
+  kind: symptom
+  group: head
+  distract: headache
+  phrases: [headache, headaches, HA]
+  holdout: [head pain]
+R05.9:
+  kind: symptom
+  group: resp_acute
+  distract: cough
+  phrases: [cough, persistent cough, dry cough]
+  holdout: [coughing spells]
+R50.9:
+  kind: symptom
+  group: resp_acute
+  distract: fever
+  phrases: [fever, febrile, temp 101.2]
+  holdout: [elevated temperature]
+R42:
+  kind: symptom
+  group: head
+  distract: dizziness
+  phrases: [dizziness, dizzy spells, lightheadedness]
+  holdout: [feels the room spinning at times]
+R11.2:
+  kind: symptom
+  group: gi
+  distract: nausea or vomiting
+  phrases: [nausea and vomiting, N/V, nausea with vomiting]
+  holdout: [emesis with ongoing queasiness]
+R06.02:
+  kind: symptom
+  group: dyspnea
+  distract: shortness of breath
+  phrases: [shortness of breath, SOB, short of breath]
+  holdout: [breathlessness]
+R00.0:
+  kind: symptom
+  group: acs
+  distract: tachycardia
+  phrases: [tachycardia, tachycardic, heart rate 118]
+  holdout: [rapid heartbeat]
+
+M54.50:
+  kind: symptom
+  group: lbp
+  distract: back pain
+  phrases: [low back pain, LBP, lumbar pain]
+  holdout: [lower back hurts]
+M54.2:
+  kind: symptom
+  group: neck
+  distract: neck pain
+  phrases: [neck pain, cervicalgia, cervical pain]
+  holdout: [stiff and painful neck]
+M17.11:
+  kind: chronic
+  group: knee_oa
+  distract: knee arthritis
+  phrases: [right knee osteoarthritis, primary OA of the right knee, right knee DJD]
+  holdout: [degenerative arthritis of the right knee]
+M81.0:
+  kind: chronic
+  group: bone
+  distract: osteoporosis
+  phrases: [osteoporosis, age-related osteoporosis, "osteoporosis on DEXA, no fractures"]
+  holdout: [T-score of -2.8 at the hip]
+M10.9:
+  kind: chronic
+  group: gout
+  distract: gout
+  phrases: [gout, gouty arthritis, gout on allopurinol]
+  holdout: [recurrent podagra]
+S93.401A:
+  kind: acute
+  group: ankle
+  distract: ankle sprain
+  phrases: ["right ankle sprain, initial visit", "sprained right ankle, first evaluation", acute right ankle sprain]
+  holdout: ["rolled the right ankle yesterday, ligament sprain"]
+
+G43.909:
+  kind: chronic
+  group: head
+  distract: migraine
+  phrases: [migraine, migraine headaches, migraines without aura]
+  holdout: ["recurrent throbbing headaches with photophobia, migrainous"]
+G30.9:
+  kind: chronic
+  group: dementia
+  distract: Alzheimer disease
+  phrases: [Alzheimer disease, Alzheimer's dementia, Alzheimer's]
+  holdout: [progressive memory loss diagnosed as Alzheimer type]
+F32.A:
+  kind: chronic
+  group: depression
+  distract: depression
+  phrases: [depression, depressive disorder, depression on sertraline]
+  holdout: ["low mood and anhedonia, depressed"]
+F41.1:
+  kind: chronic
+  group: anxiety
+  distract: anxiety
+  phrases: [generalized anxiety disorder, GAD, generalized anxiety]
+  holdout: [chronic excessive worry meeting GAD criteria]
+F17.210:
+  kind: social
+  group: tobacco
+  phrases: [smokes 1 pack per day, current smoker, 1 ppd, current cigarette smoker, nicotine dependent]
+  holdout: [still smoking about 20 cigarettes daily]
+F10.20:
+  kind: social
+  group: alcohol
+  phrases: [alcohol dependence, "alcohol use disorder, moderate", drinks 8 beers daily with alcohol dependence]
+  holdout: [daily heavy drinking meeting criteria for dependence]
+
+L03.115:
+  kind: acute
+  group: cellulitis
+  distract: cellulitis
+  phrases: [cellulitis of the right lower leg, right leg cellulitis, cellulitis right lower extremity]
+  holdout: ["warm, red, swollen right shin, cellulitis"]
+L40.0:
+  kind: chronic
+  group: psoriasis
+  distract: psoriasis
+  phrases: [psoriasis, plaque psoriasis, psoriasis vulgaris]
+  holdout: [scaly silvery plaques on elbows and knees]
+H10.9:
+  kind: acute
+  group: eye
+  distract: conjunctivitis
+  phrases: [conjunctivitis, pink eye, conjunctivitis]
+  holdout: [red irritated eye with discharge]
+H66.90:
+  kind: acute
+  group: ear
+  distract: ear infection
+  phrases: [otitis media, ear infection, acute otitis media]
+  holdout: [bulging tympanic membrane]
+
+Z79.4:
+  kind: status
+  group: insulin
+  requires: [E11.9, E11.65, E11.22, E11.40]
+  phrases: [on long-term insulin, uses insulin glargine daily, insulin-requiring]
+  holdout: [takes basal and mealtime insulin]
+Z79.01:
+  kind: status
+  group: anticoag
+  requires: [I48.91, I26.99, I82.401]
+  phrases: [on long-term anticoagulation, on apixaban, chronic anticoagulation with warfarin]
+  holdout: [takes a blood thinner daily]
+Z87.891:
+  kind: social
+  group: tobacco
+  phrases: [former smoker, quit smoking 10 years ago, ex-smoker]
+  holdout: [stopped cigarettes in 2009]

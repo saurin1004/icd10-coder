@@ -3,10 +3,12 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from icd10_coder import codes
+from icd10_coder import codes, synth
 
 RAW_DIR = Path("data/raw")
 SUBSET_PATH = Path("configs/code_subset.txt")
+LEXICON_PATH = Path("configs/lexicon.yaml")
+SYNTH_DIR = Path("data/synthetic")
 
 
 def cmd_download_codes(args: argparse.Namespace) -> None:
@@ -24,6 +26,15 @@ def cmd_subset(args: argparse.Namespace) -> None:
     print(f"{len(subset)} codes")
 
 
+def cmd_generate(args: argparse.Namespace) -> None:
+    lex = synth.load_lexicon(LEXICON_PATH)
+    splits = synth.generate(lex, seed=args.seed)
+    synth.write_splits(splits, SYNTH_DIR)
+    for name, notes in splits.items():
+        n_codes = sum(len(n.codes) for n in notes)
+        print(f"{name}: {len(notes)} notes, {n_codes} gold codes")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="icd10-coder")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -35,6 +46,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("subset", help="check and print the project code subset")
     p.add_argument("--year", type=int, default=codes.DEFAULT_YEAR)
     p.set_defaults(func=cmd_subset)
+
+    p = sub.add_parser("generate", help="generate the synthetic train/val/test notes")
+    p.add_argument("--seed", type=int, default=13)
+    p.set_defaults(func=cmd_generate)
 
     args = parser.parse_args(argv)
     args.func(args)

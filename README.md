@@ -25,6 +25,29 @@ python3 -m venv .venv
 The subset is 73 common billable codes. The loader fails if any code is missing
 from the CMS table or is a category header rather than a billable code.
 
+## Synthetic notes
+
+```bash
+.venv/bin/icd10-coder generate   # writes data/synthetic/{train,val,test}.jsonl
+```
+
+Notes are generated from templates and the phrase lexicon in
+`configs/lexicon.yaml`, with a fixed seed. The splits are committed so the test
+set can be read and checked by hand.
+
+| split | notes | gold codes |
+|-------|------:|-----------:|
+| train | 1500 | 3587 |
+| val | 250 | 623 |
+| test | 400 | 959 |
+
+Each note has 1 to 5 gold codes and 0 to 3 distractors that must not be coded:
+negated findings ("Denies chest pain."), family history ("Mother with
+diabetes."), and uncertain diagnoses ("Rule out pneumonia, workup pending.").
+Each code has one or more phrasings held out of train and val. Half of the test
+set (`slice: unseen_phrasing`) uses at least one of them, to separate learning
+the code from memorizing the template.
+
 ## Tests
 
 ```bash
