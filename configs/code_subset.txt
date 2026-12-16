@@ -1,0 +1,97 @@
+# ICD-10-CM codes used in this project. All must be billable in the CMS table.
+# Format: one code per line, with the dot. Lines starting with # are ignored.
+
+# Circulatory
+I10
+I25.10
+I48.91
+I50.9
+I21.4
+I63.9
+I95.9
+I73.9
+I26.99
+I82.401
+
+# Endocrine and metabolic
+E11.9
+E11.65
+E11.22
+E11.40
+E78.5
+E78.00
+E03.9
+E66.9
+E55.9
+E87.1
+E86.0
+R73.03
+
+# Blood
+D64.9
+D50.9
+
+# Respiratory
+J44.9
+J44.1
+J45.909
+J18.9
+J06.9
+J02.9
+J01.90
+J20.9
+U07.1
+G47.33
+
+# Genitourinary and renal
+N39.0
+N18.9
+N18.30
+N40.0
+N17.9
+
+# Digestive
+K21.9
+K59.00
+K57.30
+K80.20
+K35.80
+A09
+
+# Symptoms
+R10.9
+R07.9
+R51.9
+R05.9
+R50.9
+R42
+R11.2
+R06.02
+R00.0
+
+# Musculoskeletal
+M54.50
+M54.2
+M17.11
+M81.0
+M10.9
+S93.401A
+
+# Neurological and mental health
+G43.909
+G30.9
+F32.A
+F41.1
+F17.210
+F10.20
+
+# Skin, eye, ear
+L03.115
+L40.0
+H10.9
+H66.90
+
+# Status codes
+Z79.4
+Z79.01
+Z87.891
