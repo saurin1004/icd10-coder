@@ -1,0 +1,22 @@
+# icd10-coder
+
+Extract ICD-10-CM diagnosis codes from short clinical notes, and compare three
+approaches on the same test set: retrieval over code descriptions, a prompted
+frontier model, and a small model fine-tuned with LoRA.
+
+All notes are synthetic. No real patient data is used.
+
+Work in progress. See [docs/spec.md](docs/spec.md) for the plan.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+```
+
+## Tests
+
+```bash
+.venv/bin/pytest
+```
